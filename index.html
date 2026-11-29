@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>До Нового 2027 Года!</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 0%, #1b3b6f 0%, #0b132b 55%, #050814 100%);
+      color: #ffffff;
+      overflow: hidden;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* Канвас для снега и салютов */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Праздничная гирлянда сверху */
+    .garland {
+      position: fixed;
+      top: -10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: glow 1.6s infinite alternate;
+      position: relative;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 4px;
+      width: 6px;
+      height: 6px;
+      background: #222;
+      border-radius: 2px;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ff3b5c; box-shadow: 0 0 18px #ff3b5c; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffbe0b; box-shadow: 0 0 18px #ffbe0b; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #00f5d4; box-shadow: 0 0 18px #00f5d4; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #3a86ff; box-shadow: 0 0 18px #3a86ff; animation-delay: 1.2s; }
+
+    @keyframes glow {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Основная карточка */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(255, 255, 255, 0.05);
+      animation: floatCard 5s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 190, 11, 0.2), rgba(255, 59, 92, 0.2));
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      color: #ffd166;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #ffe699 50%, #ff9ebb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 28px;
+    }
+
+    /* Сетка таймера */
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .time-box {
+      background: rgba(10, 18, 40, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 16px 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, border-color 0.3s ease;
+    }
+
+    .time-box:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 209, 102, 0.5);
+    }
+
+    .number {
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+    }
+
+    .time-box:last-child .number {
+      color: #ffd166;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.6);
+    }
+
+    .label {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Прогресс-бар года */
+    .progress-wrap {
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f5d4, #3a86ff, #ff3b5c, #ffbe0b);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.7);
+      transition: width 0.5s ease;
+    }
+
+    /* Кнопка запуска салюта */
+    .btn {
+      background: linear-gradient(135deg, #ff3b5c 0%, #ff8c00 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 59, 92, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    @media (max-width: 420px) {
+      .timer {
+        gap: 8px;
+      }
+      .time-box {
+        padding: 14px 4px;
+        border-radius: 16px;
+      }
+      .card {
+        padding: 28px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Гирлянда -->
+  <div class="garland" id="garland"></div>
+
+  <!-- Канвас для снега и салюта -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Карточка таймера -->
+  <div class="card">
+    <div class="badge" id="year-badge">✨ Скоро праздник</div>
+    <h1 id="title">До Нового 2027 Года</h1>
+    <p class="subtitle" id="subtitle">Волшебство уже совсем рядом</p>
+
+    <div class="timer" id="timer">
+      <div class="time-box">
+        <div class="number" id="days">00</div>
+        <div class="label" id="days-label">дней</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="hours">00</div>
+        <div class="label" id="hours-label">часов</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="minutes">00</div>
+        <div class="label" id="minutes-label">минут</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="seconds">00</div>
+        <div class="label" id="seconds-label">секунд</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Прогресс года</span>
+        <span id="percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="firework-btn">🎆 Запустить салют</button>
+  </div>
+
+  <script>
+    // Генерация лампочек гирлянды
+    const garland = document.getElementById('garland');
+    const bulbCount = Math.floor(window.innerWidth / 36);
+    for (let i = 0; i < bulbCount; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'bulb';
+      garland.appendChild(bulb);
+    }
+
+    // Склонение числительных
+    function declOfNum(n, titles) {
+      return titles[(n % 10 === 1 && n % 100 !== 11) ? 0 :
+        (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
+    }
+
+    // Автоматический расчёт следующего Нового года (для 2026 -> 1 января 2027)
+    const nowInit = new Date();
+    const targetYear = nowInit.getFullYear() + 1;
+    const targetDate = new Date(`January 1, ${targetYear} 00:00:00`).getTime();
+    const startOfYear = new Date(`January 1, ${nowInit.getFullYear()} 00:00:00`).getTime();
+
+    document.getElementById('title').textContent = `До Нового ${targetYear} Года`;
+
+    let celebrated = false;
+
+    function updateTimer() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('badge').textContent = `🎉 Ура! ${targetYear} наступил!`;
+        document.getElementById('title').textContent = `С Новым ${targetYear} Годом!`;
+        document.getElementById('subtitle').textContent = `Пусть сбудутся все самые смелые мечты!`;
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        document.getElementById('percent').textContent = '100%';
+        document.getElementById('progress-fill').style.width = '100%';
+
+        if (!celebrated) {
+          celebrated = true;
+          setInterval(() => launchFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.5), 600);
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
